@@ -1,0 +1,49 @@
+{
+  "name": "overwatchai",
+  "version": "0.1.0",
+  "description": "Overwatch — monitor and orchestrate AI agent teams",
+  "type": "module",
+  "bin": {
+    "overwatch": "dist/overwatchai.cjs"
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "tsx src/server/index.ts",
+    "dev:ui": "vite",
+    "build": "bash scripts/build.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "release": "bash scripts/release.sh"
+  },
+  "dependencies": {
+    "better-auth": "^1.4.18",
+    "better-sqlite3": "^11.0.0",
+    "commander": "^13.0.0",
+    "drizzle-orm": "^0.38.4",
+    "express": "^5.1.0",
+    "open": "^11.0.0",
+    "ws": "^8.19.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^4.0.0",
+    "drizzle-kit": "^0.30.0",
+    "esbuild": "^0.27.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
