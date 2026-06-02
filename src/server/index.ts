@@ -1,6 +1,6 @@
 import express from 'express'
 import { createServer } from 'http'
-import { WebSocketServer, WebSocket } from 'ws'
+import { WebSocket } from 'ws'
 import { toNodeHandler } from 'better-auth/node'
 import { createContext } from './context.js'
 import { createAuth } from './auth.js'
@@ -10,10 +10,9 @@ import { sessionsRouter } from './routes/sessions.js'
 import { logsRouter } from './routes/logs.js'
 import { setupWebSocket } from './ws.js'
 
-const PORT = Number(process.env.PORT ?? 3100)
-const HOST = process.env.HOST ?? '127.0.0.1'
-
 export async function startServer() {
+  const PORT = Number(process.env.PORT ?? 3100)
+  const HOST = process.env.HOST ?? '127.0.0.1'
   const ctx = createContext()
   const auth = createAuth(ctx.db)
   const app = express()

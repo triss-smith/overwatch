@@ -8,6 +8,13 @@
       "when": 1780370716080,
       "tag": "0000_famous_chamber",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1780374065796,
+      "tag": "0001_furry_omega_flight",
+      "breakpoints": true
     }
   ]
 }

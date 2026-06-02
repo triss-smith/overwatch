@@ -20,5 +20,5 @@ export function setupUiServing(app: Express): void {
     return
   }
   app.use(express.static(uiPath))
-  app.get('/*path', (_req, res) => res.sendFile(join(uiPath, 'index.html')))
+  app.get(['/', '/*path'], (_req, res) => res.sendFile(join(uiPath, 'index.html')))
 }
