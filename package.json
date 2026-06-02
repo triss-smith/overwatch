@@ -12,6 +12,12 @@
   "engines": {
     "node": ">=20"
   },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/triss-smith/overwatchai.git"
+  },
+  "keywords": ["ai", "agents", "monitoring", "orchestration", "cli"],
   "scripts": {
     "dev": "tsx src/server/index.ts",
     "dev:ui": "vite",
