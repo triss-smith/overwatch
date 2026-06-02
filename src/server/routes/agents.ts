@@ -73,6 +73,7 @@ export function agentsRouter(ctx: AppContext) {
           ctx.db.update(agents).set({ status: finalStatus, updatedAt: new Date() }).where(eq(agents.id, agent.id)).run()
           ctx.db.update(sessions).set({ status: code === 0 ? 'completed' : 'failed', endedAt: new Date() }).where(eq(sessions.id, sessionId)).run()
           ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: finalStatus })
+          ctx.broadcast({ type: 'agent:session-ended', agentId: agent.id, sessionId, exitCode: code ?? null })
         },
       })
     } catch (err) {
@@ -81,6 +82,7 @@ export function agentsRouter(ctx: AppContext) {
     ctx.db.insert(sessions).values({ id: sessionId, agentId: agent.id, startedAt: now }).run()
     ctx.db.update(agents).set({ status: 'running', updatedAt: now }).where(eq(agents.id, agent.id)).run()
     ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: 'running' })
+    ctx.broadcast({ type: 'agent:session-started', agentId: agent.id, sessionId })
     res.json({ sessionId })
   })
 
