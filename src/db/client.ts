@@ -12,10 +12,10 @@ export function resolveDbPath(): string {
 }
 
 export function createDb(dbPath?: string) {
-  const path = dbPath ?? resolveDbPath()
-  const dir = dirname(path)
+  const resolvedPath = dbPath ?? resolveDbPath()
+  const dir = dirname(resolvedPath)
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
-  const sqlite = new Database(path)
+  const sqlite = new Database(resolvedPath)
   sqlite.pragma('journal_mode = WAL')
   sqlite.pragma('foreign_keys = ON')
   return drizzle(sqlite, { schema })

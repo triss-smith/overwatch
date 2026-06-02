@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 
 function makeTestDb() {
   const sqlite = new Database(':memory:')
+  sqlite.pragma('foreign_keys = ON')
   sqlite.exec(`
     CREATE TABLE agents (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, adapter TEXT NOT NULL,
@@ -57,5 +58,12 @@ describe('database schema', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0].message).toBe('hello world')
     expect(rows[0].level).toBe('info')
+  })
+
+  it('enforces foreign key constraints', () => {
+    const db = makeTestDb()
+    expect(() => {
+      db.insert(sessions).values({ id: 's1', agentId: 'nonexistent', startedAt: NOW }).run()
+    }).toThrow()
   })
 })
