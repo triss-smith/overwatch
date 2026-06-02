@@ -17,6 +17,9 @@ export class AdapterManager {
   }
 
   async start(agentId: string, adapterName: string, config: AdapterConfig): Promise<void> {
+    if (this.running.has(agentId)) {
+      throw new Error(`Agent ${agentId} is already running`)
+    }
     const factory = this.factories.get(adapterName)
     if (!factory) throw new Error(`Unknown adapter: ${adapterName}`)
     const adapter = factory()
@@ -29,7 +32,9 @@ export class AdapterManager {
 
   async stop(agentId: string): Promise<void> {
     const adapter = this.running.get(agentId)
-    if (adapter) await adapter.stop()
+    if (!adapter) return
+    await adapter.stop()
+    this.running.delete(agentId)
   }
 
   statusOf(agentId: string): AdapterStatus {

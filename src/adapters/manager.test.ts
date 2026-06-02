@@ -36,7 +36,7 @@ describe('AdapterManager', () => {
     m.register('claude-local', () => makeMockAdapter('claude-local'))
     await m.start('agent-1', 'claude-local', { agentId: 'agent-1', sessionId: 's1', workdir: '/tmp' })
     await m.stop('agent-1')
-    expect(m.statusOf('agent-1')).toBe('stopped')
+    expect(m.statusOf('agent-1')).toBe('idle')
   })
 
   it('throws when starting with an unknown adapter name', async () => {
@@ -49,6 +49,15 @@ describe('AdapterManager', () => {
   it('returns idle for unknown agentId', () => {
     const m = new AdapterManager()
     expect(m.statusOf('never-started')).toBe('idle')
+  })
+
+  it('throws when starting an agent that is already running', async () => {
+    const m = new AdapterManager()
+    m.register('claude-local', () => makeMockAdapter('claude-local'))
+    await m.start('agent-1', 'claude-local', { agentId: 'agent-1', sessionId: 's1', workdir: '/tmp' })
+    await expect(
+      m.start('agent-1', 'claude-local', { agentId: 'agent-1', sessionId: 's2', workdir: '/tmp' })
+    ).rejects.toThrow('Agent agent-1 is already running')
   })
 
   it('forwards log entries to registered onLog handlers', async () => {
