@@ -2,8 +2,9 @@ import { Router } from 'express'
 import { randomUUID } from 'crypto'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { agents, sessions } from '../../db/schema.js'
+import { agents } from '../../db/schema.js'
 import type { AppContext } from '../context.js'
+import { startAgentSession } from '../agent-starter.js'
 
 const CreateAgentSchema = z.object({
   name: z.string().min(1),
@@ -61,29 +62,12 @@ export function agentsRouter(ctx: AppContext) {
   router.post('/:id/start', async (req, res) => {
     const agent = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
     if (!agent) return res.status(404).json({ error: 'Agent not found' })
-    const sessionId = randomUUID()
-    const now = new Date()
     try {
-      await ctx.adapters.start(agent.id, agent.adapter, {
-        agentId: agent.id,
-        sessionId,
-        workdir: agent.workdir,
-        onClose: (code) => {
-          const finalStatus = code === 0 ? 'stopped' : 'error'
-          ctx.db.update(agents).set({ status: finalStatus, updatedAt: new Date() }).where(eq(agents.id, agent.id)).run()
-          ctx.db.update(sessions).set({ status: code === 0 ? 'completed' : 'failed', endedAt: new Date() }).where(eq(sessions.id, sessionId)).run()
-          ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: finalStatus })
-          ctx.broadcast({ type: 'agent:session-ended', agentId: agent.id, sessionId, exitCode: code ?? null })
-        },
-      })
+      const result = await startAgentSession(ctx, req.params.id, 'manual')
+      res.json(result)
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to start agent' })
     }
-    ctx.db.insert(sessions).values({ id: sessionId, agentId: agent.id, startedAt: now }).run()
-    ctx.db.update(agents).set({ status: 'running', updatedAt: now }).where(eq(agents.id, agent.id)).run()
-    ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: 'running' })
-    ctx.broadcast({ type: 'agent:session-started', agentId: agent.id, sessionId })
-    res.json({ sessionId })
   })
 
   router.post('/:id/stop', async (req, res) => {
