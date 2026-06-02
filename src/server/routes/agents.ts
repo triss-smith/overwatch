@@ -11,6 +11,12 @@ const CreateAgentSchema = z.object({
   workdir: z.string().min(1),
 })
 
+const UpdateAgentSchema = z.object({
+  name: z.string().min(1).optional(),
+  adapter: z.string().min(1).optional(),
+  workdir: z.string().min(1).optional(),
+}).refine(data => Object.keys(data).length > 0, { message: 'At least one field required' })
+
 export function agentsRouter(ctx: AppContext) {
   const router = Router()
 
@@ -37,12 +43,6 @@ export function agentsRouter(ctx: AppContext) {
   router.delete('/:id', async (req, res) => {
     ctx.db.delete(agents).where(eq(agents.id, req.params.id)).run()
     res.status(204).send()
-  })
-
-  const UpdateAgentSchema = z.object({
-    name: z.string().min(1).optional(),
-    adapter: z.string().min(1).optional(),
-    workdir: z.string().min(1).optional(),
   })
 
   router.patch('/:id', async (req, res) => {

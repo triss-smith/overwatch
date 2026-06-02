@@ -129,4 +129,12 @@ describe('PATCH /api/agents/:id', () => {
     const res = await request(makeApp(ctx)).patch('/api/agents/a1').send({ name: '' })
     expect(res.status).toBe(400)
   })
+
+  it('returns 400 for empty body', async () => {
+    const ctx = makeTestContext()
+    const now = new Date()
+    ctx.db.insert(agents).values({ id: 'a1', name: 'Agent', adapter: 'claude-local', workdir: '/tmp', createdAt: now, updatedAt: now }).run()
+    const res = await request(makeApp(ctx)).patch('/api/agents/a1').send({})
+    expect(res.status).toBe(400)
+  })
 })
