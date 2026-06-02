@@ -8,9 +8,11 @@ echo "  [1/4] Type-checking..."
 cd "$REPO_ROOT" && npx tsc --noEmit
 
 echo "  [2/4] Building UI (Vite)..."
+cd "$REPO_ROOT"
 npx vite build
 
 echo "  [3/4] Bundling CLI + server (esbuild)..."
+cd "$REPO_ROOT"
 node --input-type=module -e "
 import esbuild from 'esbuild';
 import config from './esbuild.config.mjs';
