@@ -7,6 +7,8 @@ import { logs, sessions } from '../db/schema.js'
 type WsEvent =
   | { type: 'agent:status'; agentId: string; status: string }
   | { type: 'agent:log'; agentId: string; level: string; message: string; timestamp: string }
+  | { type: 'agent:session-started'; agentId: string; sessionId: string }
+  | { type: 'agent:session-ended'; agentId: string; sessionId: string; exitCode: number | null }
 
 export function setupWebSocket(server: Server, ctx: AppContext): WebSocketServer {
   const wss = new WebSocketServer({ server, path: '/ws' })

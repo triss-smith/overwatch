@@ -8,6 +8,7 @@ import { setupUiServing } from './ui-server.js'
 import { agentsRouter } from './routes/agents.js'
 import { sessionsRouter } from './routes/sessions.js'
 import { logsRouter } from './routes/logs.js'
+import { activityRouter } from './routes/activity.js'
 import { setupWebSocket } from './ws.js'
 
 export async function startServer() {
@@ -26,6 +27,7 @@ export async function startServer() {
   app.use('/api/agents', agentsRouter(ctx))
   app.use('/api/sessions', sessionsRouter(ctx))
   app.use('/api/logs', logsRouter(ctx))
+  app.use('/api/activity', activityRouter(ctx))
 
   // UI (production only — dev uses Vite dev server directly)
   if (process.env.NODE_ENV !== 'development') {

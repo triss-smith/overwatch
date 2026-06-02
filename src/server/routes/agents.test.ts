@@ -104,3 +104,37 @@ describe('POST /api/agents/:id/start', () => {
     expect(res.status).toBe(500)
   })
 })
+
+describe('PATCH /api/agents/:id', () => {
+  it('updates agent name and returns updated agent', async () => {
+    const ctx = makeTestContext()
+    const now = new Date()
+    ctx.db.insert(agents).values({ id: 'a1', name: 'Old Name', adapter: 'claude-local', workdir: '/tmp', createdAt: now, updatedAt: now }).run()
+    const res = await request(makeApp(ctx)).patch('/api/agents/a1').send({ name: 'New Name' })
+    expect(res.status).toBe(200)
+    expect(res.body.name).toBe('New Name')
+    expect(res.body.adapter).toBe('claude-local')
+  })
+
+  it('returns 404 for nonexistent agent', async () => {
+    const ctx = makeTestContext()
+    const res = await request(makeApp(ctx)).patch('/api/agents/nonexistent').send({ name: 'X' })
+    expect(res.status).toBe(404)
+  })
+
+  it('returns 400 for invalid payload', async () => {
+    const ctx = makeTestContext()
+    const now = new Date()
+    ctx.db.insert(agents).values({ id: 'a1', name: 'Agent', adapter: 'claude-local', workdir: '/tmp', createdAt: now, updatedAt: now }).run()
+    const res = await request(makeApp(ctx)).patch('/api/agents/a1').send({ name: '' })
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 400 for empty body', async () => {
+    const ctx = makeTestContext()
+    const now = new Date()
+    ctx.db.insert(agents).values({ id: 'a1', name: 'Agent', adapter: 'claude-local', workdir: '/tmp', createdAt: now, updatedAt: now }).run()
+    const res = await request(makeApp(ctx)).patch('/api/agents/a1').send({})
+    expect(res.status).toBe(400)
+  })
+})
