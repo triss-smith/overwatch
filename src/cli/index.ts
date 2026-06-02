@@ -28,8 +28,9 @@ program
     if (opts.open) {
       setTimeout(() => open(`http://localhost:${opts.port}`), 500)
     }
-    process.on('SIGINT', () => { server.close(); process.exit(0) })
-    process.on('SIGTERM', () => { server.close(); process.exit(0) })
+    const shutdown = () => server.close(() => process.exit(0))
+    process.on('SIGINT', shutdown)
+    process.on('SIGTERM', shutdown)
   })
 
 program
