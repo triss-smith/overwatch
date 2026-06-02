@@ -14,11 +14,12 @@ function makeTestContext(): AppContext {
     CREATE TABLE agents (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, adapter TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'idle', workdir TEXT NOT NULL,
+      heartbeat_schedule TEXT,
       created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
     );
     CREATE TABLE sessions (
       id TEXT PRIMARY KEY, agent_id TEXT NOT NULL REFERENCES agents(id),
-      status TEXT NOT NULL DEFAULT 'running',
+      status TEXT NOT NULL DEFAULT 'running', triggered_by TEXT NOT NULL DEFAULT 'manual',
       started_at INTEGER NOT NULL, ended_at INTEGER
     );
   `)

@@ -56,6 +56,7 @@ export const agents = sqliteTable('agents', {
     .notNull()
     .default('idle'),
   workdir: text('workdir').notNull(),
+  heartbeatSchedule: text('heartbeat_schedule'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 })
@@ -68,6 +69,9 @@ export const sessions = sqliteTable('sessions', {
   status: text('status', { enum: ['running', 'completed', 'failed'] })
     .notNull()
     .default('running'),
+  triggeredBy: text('triggered_by', { enum: ['manual', 'heartbeat'] })
+    .notNull()
+    .default('manual'),
   startedAt: integer('started_at', { mode: 'timestamp' }).notNull(),
   endedAt: integer('ended_at', { mode: 'timestamp' }),
 })
@@ -82,4 +86,11 @@ export const logs = sqliteTable('logs', {
     .default('info'),
   message: text('message').notNull(),
   timestamp: integer('timestamp', { mode: 'timestamp' }).notNull(),
+})
+
+export const linearConfig = sqliteTable('linear_config', {
+  id: text('id').primaryKey(),
+  apiKey: text('api_key').notNull(),
+  teamId: text('team_id').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 })

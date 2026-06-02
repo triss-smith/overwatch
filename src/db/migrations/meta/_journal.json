@@ -15,6 +15,13 @@
       "when": 1780374065796,
       "tag": "0001_furry_omega_flight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1780431945535,
+      "tag": "0002_sharp_cardiac",
+      "breakpoints": true
     }
   ]
 }
