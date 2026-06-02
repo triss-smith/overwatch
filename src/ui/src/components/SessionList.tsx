@@ -31,7 +31,7 @@ export function SessionList({ agentId }: { agentId: string }) {
 
         return (
           <div key={session.id} style={{
-            display: 'flex', alignItems: 'center', gap: 10,
+            display: 'flex', alignItems: 'center', gap: 8,
             padding: '8px 10px', borderRadius: 6, marginBottom: 4,
             background: '#1a1d27', border: '1px solid #1f2937', fontSize: 12,
           }}>
@@ -42,6 +42,14 @@ export function SessionList({ agentId }: { agentId: string }) {
             <span style={{ color: '#6b7280', fontSize: 11 }}>
               {formatDuration(session.startedAt, session.endedAt)}
             </span>
+            {session.triggeredBy === 'heartbeat' && (
+              <span style={{
+                fontSize: 9, padding: '1px 5px', borderRadius: 3,
+                background: '#1e1b4b', color: '#a78bfa',
+              }}>
+                heartbeat
+              </span>
+            )}
             <span style={{
               fontSize: 9, padding: '1px 6px', borderRadius: 3,
               background: statusBg, color: statusColor,
