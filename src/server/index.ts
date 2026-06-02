@@ -9,7 +9,10 @@ import { agentsRouter } from './routes/agents.js'
 import { sessionsRouter } from './routes/sessions.js'
 import { logsRouter } from './routes/logs.js'
 import { activityRouter } from './routes/activity.js'
+import { linearRouter } from './routes/linear.js'
+import { heartbeatRouter } from './routes/heartbeat.js'
 import { setupWebSocket } from './ws.js'
+import { initScheduler } from './heartbeat/scheduler.js'
 
 export async function startServer() {
   const PORT = Number(process.env.PORT ?? 3100)
@@ -28,6 +31,8 @@ export async function startServer() {
   app.use('/api/sessions', sessionsRouter(ctx))
   app.use('/api/logs', logsRouter(ctx))
   app.use('/api/activity', activityRouter(ctx))
+  app.use('/api/linear', linearRouter(ctx))
+  app.use('/api/heartbeat', heartbeatRouter(ctx))
 
   // UI (production only — dev uses Vite dev server directly)
   if (process.env.NODE_ENV !== 'development') {
@@ -47,6 +52,7 @@ export async function startServer() {
 
   httpServer.listen(PORT, HOST, () => {
     console.log(`[overwatch] Server running at http://${HOST}:${PORT}`)
+    initScheduler(ctx)
   })
 
   return httpServer

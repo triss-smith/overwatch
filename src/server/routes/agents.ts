@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { agents } from '../../db/schema.js'
 import type { AppContext } from '../context.js'
 import { startAgentSession } from '../agent-starter.js'
+import { scheduleAgent, unscheduleAgent } from '../heartbeat/scheduler.js'
 
 const CreateAgentSchema = z.object({
   name: z.string().min(1),
@@ -16,6 +17,7 @@ const UpdateAgentSchema = z.object({
   name: z.string().min(1).optional(),
   adapter: z.string().min(1).optional(),
   workdir: z.string().min(1).optional(),
+  heartbeatSchedule: z.string().nullable().optional(),
 }).refine(data => Object.keys(data).length > 0, { message: 'At least one field required' })
 
 export function agentsRouter(ctx: AppContext) {
@@ -55,6 +57,13 @@ export function agentsRouter(ctx: AppContext) {
       .set({ ...parsed.data, updatedAt: new Date() })
       .where(eq(agents.id, req.params.id))
       .run()
+    if ('heartbeatSchedule' in parsed.data) {
+      if (parsed.data.heartbeatSchedule) {
+        scheduleAgent(ctx, req.params.id, parsed.data.heartbeatSchedule)
+      } else {
+        unscheduleAgent(req.params.id)
+      }
+    }
     const updated = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
     res.json(updated)
   })
