@@ -54,7 +54,7 @@ export function useCreateAgent() {
 export function useUpdateAgent() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Pick<Agent, 'name' | 'adapter' | 'workdir'>> }) =>
+    mutationFn: ({ id, data }: { id: string; data: Partial<Pick<Agent, 'name' | 'adapter' | 'workdir' | 'heartbeatSchedule'>> }) =>
       api.agents.update(id, data),
     onSuccess: (_result, { id }) => {
       qc.invalidateQueries({ queryKey: ['agents'] })
