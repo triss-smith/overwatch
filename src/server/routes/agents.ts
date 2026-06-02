@@ -39,6 +39,25 @@ export function agentsRouter(ctx: AppContext) {
     res.status(204).send()
   })
 
+  const UpdateAgentSchema = z.object({
+    name: z.string().min(1).optional(),
+    adapter: z.string().min(1).optional(),
+    workdir: z.string().min(1).optional(),
+  })
+
+  router.patch('/:id', async (req, res) => {
+    const parsed = UpdateAgentSchema.safeParse(req.body)
+    if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
+    const existing = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
+    if (!existing) return res.status(404).json({ error: 'Agent not found' })
+    ctx.db.update(agents)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(eq(agents.id, req.params.id))
+      .run()
+    const updated = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
+    res.json(updated)
+  })
+
   router.post('/:id/start', async (req, res) => {
     const agent = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
     if (!agent) return res.status(404).json({ error: 'Agent not found' })
