@@ -22,7 +22,7 @@ function makeTestContext(): AppContext {
       started_at INTEGER NOT NULL, ended_at INTEGER
     );
   `)
-  const db = drizzle(sqlite)
+  const db = drizzle(sqlite) as unknown as import('../../db/index.js').Db
   const adapters = new AdapterManager()
   return { db, adapters, broadcast: vi.fn() }
 }
