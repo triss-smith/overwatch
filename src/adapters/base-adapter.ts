@@ -51,6 +51,7 @@ export abstract class BaseLocalAdapter implements Adapter {
     this._proc.on('close', (code) => {
       this._status = code === 0 ? 'stopped' : 'error'
       this._proc = null
+      config.onClose?.(code)
     })
   }
 

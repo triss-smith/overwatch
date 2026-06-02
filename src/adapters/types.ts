@@ -5,6 +5,7 @@ export interface AdapterConfig {
   sessionId: string
   workdir: string
   env?: Record<string, string>
+  onClose?: (exitCode: number | null) => void  // called when subprocess exits
 }
 
 export interface LogEntry {

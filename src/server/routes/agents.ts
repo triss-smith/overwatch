@@ -45,7 +45,17 @@ export function agentsRouter(ctx: AppContext) {
     const sessionId = randomUUID()
     const now = new Date()
     try {
-      await ctx.adapters.start(agent.id, agent.adapter, { agentId: agent.id, sessionId, workdir: agent.workdir })
+      await ctx.adapters.start(agent.id, agent.adapter, {
+        agentId: agent.id,
+        sessionId,
+        workdir: agent.workdir,
+        onClose: (code) => {
+          const finalStatus = code === 0 ? 'stopped' : 'error'
+          ctx.db.update(agents).set({ status: finalStatus, updatedAt: new Date() }).where(eq(agents.id, agent.id)).run()
+          ctx.db.update(sessions).set({ status: code === 0 ? 'completed' : 'failed', endedAt: new Date() }).where(eq(sessions.id, sessionId)).run()
+          ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: finalStatus })
+        },
+      })
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to start agent' })
     }

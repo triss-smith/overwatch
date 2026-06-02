@@ -19,6 +19,10 @@ import config from './esbuild.config.mjs';
 await esbuild.build(config);
 "
 
+echo "  [3.5/4] Copying migrations into dist/..."
+rm -rf "$REPO_ROOT/dist/migrations"
+cp -r "$REPO_ROOT/src/db/migrations" "$REPO_ROOT/dist/migrations"
+
 echo "  [4/4] Copying UI into dist/..."
 rm -rf "$REPO_ROOT/dist/ui-dist"
 cp -r "$REPO_ROOT/ui-dist" "$REPO_ROOT/dist/ui-dist"
