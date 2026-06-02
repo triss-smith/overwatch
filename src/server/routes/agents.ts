@@ -44,8 +44,12 @@ export function agentsRouter(ctx: AppContext) {
     if (!agent) return res.status(404).json({ error: 'Agent not found' })
     const sessionId = randomUUID()
     const now = new Date()
+    try {
+      await ctx.adapters.start(agent.id, agent.adapter, { agentId: agent.id, sessionId, workdir: agent.workdir })
+    } catch (err) {
+      return res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to start agent' })
+    }
     ctx.db.insert(sessions).values({ id: sessionId, agentId: agent.id, startedAt: now }).run()
-    await ctx.adapters.start(agent.id, agent.adapter, { agentId: agent.id, sessionId, workdir: agent.workdir })
     ctx.db.update(agents).set({ status: 'running', updatedAt: now }).where(eq(agents.id, agent.id)).run()
     ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: 'running' })
     res.json({ sessionId })
@@ -54,7 +58,11 @@ export function agentsRouter(ctx: AppContext) {
   router.post('/:id/stop', async (req, res) => {
     const agent = ctx.db.select().from(agents).where(eq(agents.id, req.params.id)).get()
     if (!agent) return res.status(404).json({ error: 'Agent not found' })
-    await ctx.adapters.stop(agent.id)
+    try {
+      await ctx.adapters.stop(agent.id)
+    } catch (err) {
+      return res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to stop agent' })
+    }
     const now = new Date()
     ctx.db.update(agents).set({ status: 'stopped', updatedAt: now }).where(eq(agents.id, agent.id)).run()
     ctx.broadcast({ type: 'agent:status', agentId: agent.id, status: 'stopped' })

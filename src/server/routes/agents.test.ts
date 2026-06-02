@@ -94,4 +94,13 @@ describe('POST /api/agents/:id/start', () => {
     const res = await request(makeApp(ctx)).post('/api/agents/nonexistent/start')
     expect(res.status).toBe(404)
   })
+
+  it('returns 500 if adapter start fails', async () => {
+    const ctx = makeTestContext()
+    const now = new Date()
+    ctx.db.insert(agents).values({ id: 'a1', name: 'Agent', adapter: 'bad-adapter', workdir: '/tmp', createdAt: now, updatedAt: now }).run()
+    // 'bad-adapter' is not registered, so start() throws
+    const res = await request(makeApp(ctx)).post('/api/agents/a1/start')
+    expect(res.status).toBe(500)
+  })
 })
